@@ -1,0 +1,98 @@
+{
+  "title": "Elige el mundo visual de AppInventory",
+  "question": "La tirada asignó «Papel moneda». Quédate con ella, toma una alternativa o vuelve a tirar.",
+  "options": [
+    {
+      "id": "assigned",
+      "label": "Papel moneda",
+      "kicker": "THE ROLL",
+      "lineage": "Billetes colombianos: grabado en talla dulce, guilloches, numerales de denominación",
+      "thesis": "La app habla el idioma de la plata: cada cifra se lee como el numeral de un billete.",
+      "palette": ["#13322b", "#eef1ec", "#b8322a", "#d9822b", "#2b8a9a", "#7a3f7c"],
+      "materials": ["guilloche de línea fina", "tinta calcográfica", "papel de seguridad"],
+      "viewport": "Barra superior verde calcográfico con banda de guilloche; a la izquierda la venta en curso con buscador y total en numeral grande; a la derecha el resumen del día.",
+      "risk": "Si el guilloche se vuelve adorno, parece un billete falso en vez de una herramienta; debe quedarse en la barra y en el arqueo.",
+      "raised": [
+        {"from": "challenger-feed", "raise": "Al cobrar, la siguiente venta ya está lista y el cursor en el buscador: cero clics entre clientes."},
+        {"from": "challenger-specimen", "raise": "Jerarquía sólo por escala: el total y la ganancia en numerales enormes, todo lo demás pequeño y tabular."},
+        {"from": "challenger-lexicon", "raise": "El color queda en cuarentena: sólo aparece donde hay plata o estado (efectivo, transferencia, faltante, stock bajo)."},
+        {"from": "challenger-transit", "raise": "Vocabulario de estado fijo para el stock: disponible, bajo, agotado, siempre con la misma marca."}
+      ],
+      "signature": "Arqueo de caja por denominación: fichas de $100.000 a monedas, cada una en el color de su billete, que suman en vivo el efectivo contado."
+    },
+    {
+      "id": "model-pick",
+      "label": "Kárdex",
+      "kicker": "IMPECCABLE’S PICK",
+      "lineage": "Tarjetas kárdex de control de existencias: entradas, salidas, saldo",
+      "thesis": "Cada producto es una tarjeta con su historia: ninguna existencia cambia sin un renglón que lo explique.",
+      "palette": ["#f4f1e8", "#23303a", "#2f6db5", "#c0392b"],
+      "materials": ["cartulina de fichero", "sello de tinta", "pestaña de índice"],
+      "viewport": "Venta a la izquierda; al elegir un producto, su tarjeta kárdex con los últimos movimientos aparece al lado.",
+      "risk": "Es la lectura más obvia de un inventario y la que más se parece a cualquier software contable."
+    },
+    {
+      "id": "challenger-feed",
+      "label": "Una cosa a la vez",
+      "verdict": "declined",
+      "lineage": "Feed vertical a pantalla completa",
+      "thesis": "Cada venta ocupa toda la pantalla y la siguiente espera a un gesto.",
+      "palette": ["#000000", "#ffffff"],
+      "materials": ["pantalla completa", "riel de íconos"],
+      "viewport": "Una venta a pantalla completa con acciones en un riel derecho.",
+      "case": "En un PC de mostrador con teclado esconde el resumen y la lista; pierde en claridad y en identificación.",
+      "risk": "Parece una red social, no una caja.",
+      "kept": "La siguiente venta ya está cargada al cobrar."
+    },
+    {
+      "id": "challenger-specimen",
+      "label": "Espécimen tipográfico",
+      "verdict": "declined",
+      "lineage": "Espécimen de fuente variable",
+      "thesis": "Las cifras como protagonistas a escala de cartel.",
+      "palette": ["#fafafa", "#111111", "#ff4f00"],
+      "materials": ["papel blanco", "tinta negra"],
+      "viewport": "Un numeral gigante con controles diminutos.",
+      "case": "Un ferretero no se reconoce en una fundidora tipográfica.",
+      "risk": "Se vuelve una pieza de diseño en vez de una caja registradora.",
+      "kept": "Jerarquía por escala pura."
+    },
+    {
+      "id": "challenger-lexicon",
+      "label": "Lexicón con lámina",
+      "verdict": "declined",
+      "lineage": "Diccionario del siglo XIX con láminas a color",
+      "thesis": "Inventario como diccionario, con palabras guía arriba.",
+      "palette": ["#f2ead8", "#1a1a1a", "#c8102e", "#e3a200"],
+      "materials": ["papel crema", "grabado"],
+      "viewport": "Columnas densas de productos con palabras guía en la cabeza.",
+      "case": "Lejano al mostrador; la lectura densa frena la venta.",
+      "risk": "Lento y libresco.",
+      "kept": "El color sólo vive donde tiene un trabajo."
+    },
+    {
+      "id": "challenger-transit",
+      "label": "Mapa de metro",
+      "verdict": "declined",
+      "lineage": "Diagrama de transporte esmaltado",
+      "thesis": "Los flujos de plata del día como líneas de metro.",
+      "palette": ["#14213d", "#ffffff", "#e63946", "#f4a261", "#2a9d8f"],
+      "materials": ["esmalte", "líneas a 45°"],
+      "viewport": "Líneas de ventas, servicios y compras que se cruzan en la caja.",
+      "case": "Bonito, pero el dueño no piensa su negocio como rutas.",
+      "risk": "Diagrama decorativo sobre una tarea de conteo.",
+      "kept": "Un vocabulario de estados fijo y siempre igual."
+    }
+  ],
+  "reroll": {"registers": ["safer", "bolder"]},
+  "canon": true,
+  "canonCard": {
+    "label": "El estándar de la categoría",
+    "thesis": "Un punto de venta como los de siempre, hecho con todo el cuidado.",
+    "palette": ["#ffffff", "#111827", "#2563eb"],
+    "materials": ["grilla limpia", "barra lateral", "tarjetas"],
+    "viewport": "Barra lateral con las 7 secciones; venta y resumen en tarjetas blancas.",
+    "risk": "Igual a cualquier otro sistema POS, a propósito."
+  },
+  "steer": true
+}

@@ -1,0 +1,692 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-05T17:52:08+00:00",
+  "title": "Design System: AppInventory",
+  "extensions": {
+    "colorMeta": {
+      "ledger-blue": {
+        "role": "primary",
+        "displayName": "Ledger Blue",
+        "canonical": "#1f5fae",
+        "oklch": "oklch(48.9% 0.141 256.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.074 256.0)",
+          "oklch(26.4% 0.093 256.0)",
+          "oklch(37.9% 0.112 256.0)",
+          "oklch(49.3% 0.132 256.0)",
+          "oklch(60.7% 0.132 256.0)",
+          "oklch(72.1% 0.112 256.0)",
+          "oklch(83.6% 0.093 256.0)",
+          "oklch(95.0% 0.074 256.0)"
+        ]
+      },
+      "ledger-blue-deep": {
+        "role": "primary",
+        "displayName": "Deep Ledger Blue",
+        "canonical": "#184c8d",
+        "oklch": "oklch(42.0% 0.121 256.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.063 256.1)",
+          "oklch(26.4% 0.079 256.1)",
+          "oklch(37.9% 0.096 256.1)",
+          "oklch(49.3% 0.112 256.1)",
+          "oklch(60.7% 0.112 256.1)",
+          "oklch(72.1% 0.096 256.1)",
+          "oklch(83.6% 0.079 256.1)",
+          "oklch(95.0% 0.063 256.1)"
+        ]
+      },
+      "ledger-blue-wash": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "#e3ecf8",
+        "oklch": "oklch(94.0% 0.019 255.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 255.5)",
+          "oklch(26.4% 0.019 255.5)",
+          "oklch(37.9% 0.019 255.5)",
+          "oklch(49.3% 0.019 255.5)",
+          "oklch(60.7% 0.019 255.5)",
+          "oklch(72.1% 0.019 255.5)",
+          "oklch(83.6% 0.019 255.5)",
+          "oklch(95.0% 0.019 255.5)"
+        ]
+      },
+      "ledger-red": {
+        "role": "secondary",
+        "displayName": "Ledger Red",
+        "canonical": "#b3261e",
+        "oklch": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.093 28.7)",
+          "oklch(26.4% 0.117 28.7)",
+          "oklch(37.9% 0.142 28.7)",
+          "oklch(49.3% 0.166 28.7)",
+          "oklch(60.7% 0.166 28.7)",
+          "oklch(72.1% 0.142 28.7)",
+          "oklch(83.6% 0.117 28.7)",
+          "oklch(95.0% 0.093 28.7)"
+        ]
+      },
+      "ledger-red-wash": {
+        "role": "secondary",
+        "displayName": "Red Wash",
+        "canonical": "#f8e4e1",
+        "oklch": "oklch(93.4% 0.022 27.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 27.8)",
+          "oklch(26.4% 0.015 27.8)",
+          "oklch(37.9% 0.018 27.8)",
+          "oklch(49.3% 0.021 27.8)",
+          "oklch(60.7% 0.021 27.8)",
+          "oklch(72.1% 0.018 27.8)",
+          "oklch(83.6% 0.015 27.8)",
+          "oklch(95.0% 0.012 27.8)"
+        ]
+      },
+      "signal-ok": {
+        "role": "tertiary",
+        "displayName": "Signal Green",
+        "canonical": "#2f7d4f",
+        "oklch": "oklch(52.9% 0.106 154.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.055 154.4)",
+          "oklch(26.4% 0.069 154.4)",
+          "oklch(37.9% 0.084 154.4)",
+          "oklch(49.3% 0.098 154.4)",
+          "oklch(60.7% 0.098 154.4)",
+          "oklch(72.1% 0.084 154.4)",
+          "oklch(83.6% 0.069 154.4)",
+          "oklch(95.0% 0.055 154.4)"
+        ]
+      },
+      "signal-low": {
+        "role": "tertiary",
+        "displayName": "Signal Amber",
+        "canonical": "#d39a00",
+        "oklch": "oklch(72.2% 0.149 82.0)",
+        "tonalRamp": [
+          "oklch(15.0% 0.077 82.0)",
+          "oklch(26.4% 0.098 82.0)",
+          "oklch(37.9% 0.118 82.0)",
+          "oklch(49.3% 0.139 82.0)",
+          "oklch(60.7% 0.139 82.0)",
+          "oklch(72.1% 0.118 82.0)",
+          "oklch(83.6% 0.098 82.0)",
+          "oklch(95.0% 0.077 82.0)"
+        ]
+      },
+      "signal-out": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#c0352b",
+        "oklch": "oklch(53.9% 0.177 28.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.092 28.6)",
+          "oklch(26.4% 0.117 28.6)",
+          "oklch(37.9% 0.141 28.6)",
+          "oklch(49.3% 0.165 28.6)",
+          "oklch(60.7% 0.165 28.6)",
+          "oklch(72.1% 0.141 28.6)",
+          "oklch(83.6% 0.117 28.6)",
+          "oklch(95.0% 0.092 28.6)"
+        ]
+      },
+      "ok-ink": {
+        "role": "tertiary",
+        "displayName": "Disponible Ink",
+        "canonical": "#25643f",
+        "oklch": "oklch(45.2% 0.089 154.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.046 154.6)",
+          "oklch(26.4% 0.058 154.6)",
+          "oklch(37.9% 0.071 154.6)",
+          "oklch(49.3% 0.083 154.6)",
+          "oklch(60.7% 0.083 154.6)",
+          "oklch(72.1% 0.071 154.6)",
+          "oklch(83.6% 0.058 154.6)",
+          "oklch(95.0% 0.046 154.6)"
+        ]
+      },
+      "low-ink": {
+        "role": "tertiary",
+        "displayName": "Bajo Ink",
+        "canonical": "#7d5800",
+        "oklch": "oklch(48.7% 0.101 80.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.052 80.2)",
+          "oklch(26.4% 0.066 80.2)",
+          "oklch(37.9% 0.080 80.2)",
+          "oklch(49.3% 0.094 80.2)",
+          "oklch(60.7% 0.094 80.2)",
+          "oklch(72.1% 0.080 80.2)",
+          "oklch(83.6% 0.066 80.2)",
+          "oklch(95.0% 0.052 80.2)"
+        ]
+      },
+      "out-ink": {
+        "role": "tertiary",
+        "displayName": "Agotado Ink",
+        "canonical": "#a32a21",
+        "oklch": "oklch(47.6% 0.159 28.8)",
+        "tonalRamp": [
+          "oklch(15.0% 0.083 28.8)",
+          "oklch(26.4% 0.104 28.8)",
+          "oklch(37.9% 0.126 28.8)",
+          "oklch(49.3% 0.148 28.8)",
+          "oklch(60.7% 0.148 28.8)",
+          "oklch(72.1% 0.126 28.8)",
+          "oklch(83.6% 0.104 28.8)",
+          "oklch(95.0% 0.083 28.8)"
+        ]
+      },
+      "low-wash": {
+        "role": "tertiary",
+        "displayName": "Low Wash",
+        "canonical": "#fbf0d2",
+        "oklch": "oklch(95.6% 0.041 90.2)",
+        "tonalRamp": [
+          "oklch(15.0% 0.021 90.2)",
+          "oklch(26.4% 0.027 90.2)",
+          "oklch(37.9% 0.033 90.2)",
+          "oklch(49.3% 0.038 90.2)",
+          "oklch(60.7% 0.038 90.2)",
+          "oklch(72.1% 0.033 90.2)",
+          "oklch(83.6% 0.027 90.2)",
+          "oklch(95.0% 0.021 90.2)"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Cabinet Steel",
+        "canonical": "#2c3d3a",
+        "oklch": "oklch(34.4% 0.023 182.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 182.9)",
+          "oklch(26.4% 0.015 182.9)",
+          "oklch(37.9% 0.018 182.9)",
+          "oklch(49.3% 0.021 182.9)",
+          "oklch(60.7% 0.021 182.9)",
+          "oklch(72.1% 0.018 182.9)",
+          "oklch(83.6% 0.015 182.9)",
+          "oklch(95.0% 0.012 182.9)"
+        ]
+      },
+      "steel-2": {
+        "role": "neutral",
+        "displayName": "Steel Tab",
+        "canonical": "#3a4f4a",
+        "oklch": "oklch(40.8% 0.027 178.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.014 178.6)",
+          "oklch(26.4% 0.018 178.6)",
+          "oklch(37.9% 0.022 178.6)",
+          "oklch(49.3% 0.025 178.6)",
+          "oklch(60.7% 0.025 178.6)",
+          "oklch(72.1% 0.022 178.6)",
+          "oklch(83.6% 0.018 178.6)",
+          "oklch(95.0% 0.014 178.6)"
+        ]
+      },
+      "steel-3": {
+        "role": "neutral",
+        "displayName": "Steel Tab Hover",
+        "canonical": "#4b625c",
+        "oklch": "oklch(47.5% 0.029 177.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 177.3)",
+          "oklch(26.4% 0.019 177.3)",
+          "oklch(37.9% 0.023 177.3)",
+          "oklch(49.3% 0.027 177.3)",
+          "oklch(60.7% 0.027 177.3)",
+          "oklch(72.1% 0.023 177.3)",
+          "oklch(83.6% 0.019 177.3)",
+          "oklch(95.0% 0.015 177.3)"
+        ]
+      },
+      "steel-ink": {
+        "role": "neutral",
+        "displayName": "Steel Ink",
+        "canonical": "#eef3ee",
+        "oklch": "oklch(95.9% 0.008 145.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 145.5)",
+          "oklch(26.4% 0.008 145.5)",
+          "oklch(37.9% 0.008 145.5)",
+          "oklch(49.3% 0.008 145.5)",
+          "oklch(60.7% 0.008 145.5)",
+          "oklch(72.1% 0.008 145.5)",
+          "oklch(83.6% 0.008 145.5)",
+          "oklch(95.0% 0.008 145.5)"
+        ]
+      },
+      "steel-muted": {
+        "role": "neutral",
+        "displayName": "Steel Muted",
+        "canonical": "#b7c7c1",
+        "oklch": "oklch(81.6% 0.019 171.4)",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 171.4)",
+          "oklch(26.4% 0.019 171.4)",
+          "oklch(37.9% 0.019 171.4)",
+          "oklch(49.3% 0.019 171.4)",
+          "oklch(60.7% 0.019 171.4)",
+          "oklch(72.1% 0.019 171.4)",
+          "oklch(83.6% 0.019 171.4)",
+          "oklch(95.0% 0.019 171.4)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Office Ground",
+        "canonical": "#e4e7e1",
+        "oklch": "oklch(92.4% 0.009 128.6)",
+        "tonalRamp": [
+          "oklch(15.0% 0.009 128.6)",
+          "oklch(26.4% 0.009 128.6)",
+          "oklch(37.9% 0.009 128.6)",
+          "oklch(49.3% 0.009 128.6)",
+          "oklch(60.7% 0.009 128.6)",
+          "oklch(72.1% 0.009 128.6)",
+          "oklch(83.6% 0.009 128.6)",
+          "oklch(95.0% 0.009 128.6)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card Stock",
+        "canonical": "#fbf8ef",
+        "oklch": "oklch(97.9% 0.012 91.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 91.5)",
+          "oklch(26.4% 0.012 91.5)",
+          "oklch(37.9% 0.012 91.5)",
+          "oklch(49.3% 0.012 91.5)",
+          "oklch(60.7% 0.012 91.5)",
+          "oklch(72.1% 0.012 91.5)",
+          "oklch(83.6% 0.012 91.5)",
+          "oklch(95.0% 0.012 91.5)"
+        ]
+      },
+      "card-2": {
+        "role": "neutral",
+        "displayName": "Card Stock Shade",
+        "canonical": "#f2eee1",
+        "oklch": "oklch(94.9% 0.018 92.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.018 92.7)",
+          "oklch(26.4% 0.018 92.7)",
+          "oklch(37.9% 0.018 92.7)",
+          "oklch(49.3% 0.018 92.7)",
+          "oklch(60.7% 0.018 92.7)",
+          "oklch(72.1% 0.018 92.7)",
+          "oklch(83.6% 0.018 92.7)",
+          "oklch(95.0% 0.018 92.7)"
+        ]
+      },
+      "paper-white": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#fffdf7",
+        "oklch": "oklch(99.4% 0.008 91.5)",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 91.5)",
+          "oklch(26.4% 0.008 91.5)",
+          "oklch(37.9% 0.008 91.5)",
+          "oklch(49.3% 0.008 91.5)",
+          "oklch(60.7% 0.008 91.5)",
+          "oklch(72.1% 0.008 91.5)",
+          "oklch(83.6% 0.008 91.5)",
+          "oklch(95.0% 0.008 91.5)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Blue-Black Ink",
+        "canonical": "#1f2a44",
+        "oklch": "oklch(28.8% 0.050 265.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.026 265.9)",
+          "oklch(26.4% 0.033 265.9)",
+          "oklch(37.9% 0.040 265.9)",
+          "oklch(49.3% 0.047 265.9)",
+          "oklch(60.7% 0.047 265.9)",
+          "oklch(72.1% 0.040 265.9)",
+          "oklch(83.6% 0.033 265.9)",
+          "oklch(95.0% 0.026 265.9)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink Label",
+        "canonical": "#47506b",
+        "oklch": "oklch(43.5% 0.046 270.1)",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 270.1)",
+          "oklch(26.4% 0.030 270.1)",
+          "oklch(37.9% 0.037 270.1)",
+          "oklch(49.3% 0.043 270.1)",
+          "oklch(60.7% 0.043 270.1)",
+          "oklch(72.1% 0.037 270.1)",
+          "oklch(83.6% 0.030 270.1)",
+          "oklch(95.0% 0.024 270.1)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink Note",
+        "canonical": "#5f6783",
+        "oklch": "oklch(51.8% 0.045 272.3)",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 272.3)",
+          "oklch(26.4% 0.030 272.3)",
+          "oklch(37.9% 0.036 272.3)",
+          "oklch(49.3% 0.042 272.3)",
+          "oklch(60.7% 0.042 272.3)",
+          "oklch(72.1% 0.036 272.3)",
+          "oklch(83.6% 0.030 272.3)",
+          "oklch(95.0% 0.024 272.3)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#d5dbe5",
+        "oklch": "oklch(89.0% 0.015 260.7)",
+        "tonalRamp": [
+          "oklch(15.0% 0.015 260.7)",
+          "oklch(26.4% 0.015 260.7)",
+          "oklch(37.9% 0.015 260.7)",
+          "oklch(49.3% 0.015 260.7)",
+          "oklch(60.7% 0.015 260.7)",
+          "oklch(72.1% 0.015 260.7)",
+          "oklch(83.6% 0.015 260.7)",
+          "oklch(95.0% 0.015 260.7)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#a9b8cf",
+        "oklch": "oklch(77.8% 0.037 258.9)",
+        "tonalRamp": [
+          "oklch(15.0% 0.019 258.9)",
+          "oklch(26.4% 0.024 258.9)",
+          "oklch(37.9% 0.029 258.9)",
+          "oklch(49.3% 0.034 258.9)",
+          "oklch(60.7% 0.034 258.9)",
+          "oklch(72.1% 0.029 258.9)",
+          "oklch(83.6% 0.024 258.9)",
+          "oklch(95.0% 0.019 258.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The running sale total only; 2.25rem under 640px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The large result of a ruled statement."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel headings; 1.0625rem for sub-panels, 1.375rem in sheet headers."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Statement values and figure cells; 1.375rem at a statement total."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Product names, row text, notes and prose."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase table column heads and kárdex card field names."
+      },
+      "field-label": {
+        "displayName": "Field label",
+        "purpose": "Sentence-case form-field labels."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest",
+        "value": "0 1px 2px rgba(31,42,68,.07), 0 6px 16px -6px rgba(31,42,68,.12)",
+        "purpose": "Every panel."
+      },
+      {
+        "name": "picker",
+        "value": "0 12px 32px -8px rgba(31,42,68,.28)",
+        "purpose": "Search results list."
+      },
+      {
+        "name": "sheet",
+        "value": "-12px 0 40px rgba(20,30,28,.25)",
+        "purpose": "Right-side sheets."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 60px rgba(20,30,28,.35)",
+        "purpose": "Confirmation dialogs."
+      },
+      {
+        "name": "toast",
+        "value": "0 10px 30px -6px rgba(20,30,28,.45)",
+        "purpose": "Steel toasts."
+      },
+      {
+        "name": "clip",
+        "value": "0 1px 1.5px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.35)",
+        "purpose": "Kárdex signal clip only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Signal slide, sheet, dialog, toast and flash."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Hover and focus color/border transitions."
+      },
+      {
+        "name": "press",
+        "value": "80ms",
+        "purpose": "1px button press."
+      },
+      {
+        "name": "signal-slide",
+        "value": "350ms",
+        "purpose": "Kárdex clip moving to its new stock position."
+      },
+      {
+        "name": "sheet-in",
+        "value": "260ms",
+        "purpose": "Sheet slides 32px in from the right."
+      },
+      {
+        "name": "pop",
+        "value": "180ms",
+        "purpose": "Confirmation scales in from .97."
+      },
+      {
+        "name": "toast-in",
+        "value": "220ms",
+        "purpose": "Toast rises 10px."
+      },
+      {
+        "name": "flash",
+        "value": "1100ms",
+        "purpose": "Blue-wash fade on a just-changed row."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "All animation and transition collapsed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "1080px"
+      },
+      {
+        "name": "mobile",
+        "value": "640px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary-big",
+      "description": "The one recording action per view, e.g. Cobrar with its key hint.",
+      "html": "<button class=\"ds-btn ds-btn-primary ds-btn-big\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5L20 7\"/></svg>Cobrar<kbd class=\"ds-kbd\">F2</kbd></button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 14px;border-radius:var(--r);border:1px solid var(--rule-strong);background:var(--paper-white);color:var(--ink);font:600 .9375rem var(--f-body);cursor:pointer;transition:background .15s,border-color .15s,transform .08s}.ds-btn svg{width:17px;height:17px}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ds-btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}.ds-btn-primary:hover{background:var(--blue-hover);border-color:var(--blue-hover)}.ds-btn-big{height:54px;padding:0 24px;font:600 1.125rem var(--f-form);letter-spacing:.01em}.ds-kbd{font:600 .6875rem/1 var(--f-form);padding:3px 5px;border-radius:3px;border:1px solid currentColor;opacity:.75;margin-left:8px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paper-white button for every non-recording action.",
+      "html": "<button class=\"ds-btn2\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 4v12M6 10l6 6 6-6M5 20h14\"/></svg>Exportar a Excel</button>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:var(--r);border:1px solid var(--rule-strong);background:var(--paper-white);color:var(--ink);font:600 .9375rem var(--f-body);cursor:pointer;transition:background .15s,border-color .15s}.ds-btn2 svg{width:17px;height:17px}.ds-btn2:hover{background:#fff;border-color:var(--ink-3)}.ds-btn2:active{transform:translateY(1px)}.ds-btn2:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger-solid",
+      "description": "Outlined red for destructive choices; solid red once confirmed.",
+      "html": "<span style=\"display:inline-flex;gap:10px\"><button class=\"ds-btn-danger\">Anular venta</button><button class=\"ds-btn-danger ds-solid\">Sí, anular</button></span>",
+      "css": ".ds-btn-danger{height:38px;padding:0 14px;border-radius:var(--r);border:1px solid #dcaaa5;background:var(--paper-white);color:var(--red);font:600 .9375rem var(--f-body);cursor:pointer;transition:background .15s,border-color .15s}.ds-btn-danger:hover{background:var(--red-wash);border-color:var(--red)}.ds-btn-danger:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.ds-btn-danger.ds-solid{background:var(--red);border-color:var(--red);color:#fff}.ds-btn-danger.ds-solid:hover{background:#951f18}"
+    },
+    {
+      "name": "Search (lupa)",
+      "kind": "input",
+      "refersTo": "search",
+      "description": "Autofocused product lookup by name, with keyboard hints.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Buscar producto por nombre...\"></label>",
+      "css": ".ds-search{position:relative;display:block;width:420px;max-width:100%}.ds-search svg{position:absolute;left:12px;top:50%;width:19px;height:19px;transform:translateY(-50%);color:var(--ink-2)}.ds-search input{width:100%;box-sizing:border-box;height:46px;padding:0 14px 0 42px;border:1.5px solid var(--rule-strong);border-radius:6px;background:var(--paper-white);color:var(--ink);font:400 1.0625rem var(--f-body);transition:border-color .15s,box-shadow .15s}.ds-search input:hover{border-color:var(--ink-3)}.ds-search input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,95,174,.18)}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labeled paper-white field; numeric values right-aligned.",
+      "html": "<label class=\"ds-field\"><span>Paga con (opcional)</span><input class=\"ds-in\" inputmode=\"numeric\" placeholder=\"$ 0\"></label>",
+      "css": ".ds-field{display:grid;gap:5px;width:160px}.ds-field>span{font:500 .8125rem/1.2 var(--f-form);color:var(--ink-2);letter-spacing:.02em}.ds-in{height:38px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper-white);color:var(--ink);text-align:right;font:400 15px var(--f-body);transition:border-color .15s,box-shadow .15s}.ds-in:hover{border-color:var(--ink-3)}.ds-in:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,95,174,.18)}"
+    },
+    {
+      "name": "Index Tabs",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Cabinet index tabs; the active tab takes the ground color.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab\" aria-current=\"page\">Vender</button><button class=\"ds-tab\">Inventario</button><button class=\"ds-tab\">Cruce de caja</button><button class=\"ds-tab\">Reportes</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:3px;align-items:flex-end;background:var(--steel);padding:10px 16px 0}.ds-tab{padding:9px 16px 10px;border:0;border-radius:7px 7px 0 0;background:var(--steel-2);color:var(--steel-muted);font:500 .9375rem/1 var(--f-form);cursor:pointer;transition:background .15s,color .15s}.ds-tab:hover{background:var(--steel-3);color:var(--steel-ink)}.ds-tab[aria-current=page]{background:var(--ground);color:var(--ink);font-weight:600}.ds-tab:focus-visible{outline:2px solid #d9e6ff;outline-offset:-3px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segment-selected",
+      "description": "Payment method, filters and periods; the selected option is steel.",
+      "html": "<fieldset class=\"ds-seg\"><input type=\"radio\" name=\"ds-p\" id=\"ds-p1\" checked><label for=\"ds-p1\">Efectivo</label><input type=\"radio\" name=\"ds-p\" id=\"ds-p2\"><label for=\"ds-p2\">Transferencia</label><input type=\"radio\" name=\"ds-p\" id=\"ds-p3\"><label for=\"ds-p3\">Mixto</label></fieldset>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid var(--rule-strong);border-radius:var(--r);background:var(--paper-white);padding:2px;gap:2px;margin:0}.ds-seg input{position:absolute;opacity:0}.ds-seg label{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:3px;cursor:pointer;font:600 .9375rem var(--f-body);color:var(--ink-2);transition:background .15s,color .15s}.ds-seg label:hover{background:var(--card-2);color:var(--ink)}.ds-seg input:checked+label{background:var(--steel);color:var(--steel-ink)}.ds-seg input:focus-visible+label{outline:2px solid var(--blue);outline-offset:1px}"
+    },
+    {
+      "name": "Kárdex Signal",
+      "kind": "custom",
+      "refersTo": "kardex-signal",
+      "description": "Sliding state clip on a short track with a tick at the minimum; leads every product row.",
+      "html": "<div class=\"ds-sig-rows\"><div class=\"ds-sig-row\"><span class=\"ds-sig ok\" style=\"--pos:1\"><span></span></span><b>Cable eléctrico THHN N° 12</b><em class=\"ds-st ok\">Disponible</em></div><div class=\"ds-sig-row\"><span class=\"ds-sig low\" style=\"--pos:.3\"><span></span></span><b>Silicona transparente</b><em class=\"ds-st low\">Bajo</em></div><div class=\"ds-sig-row\"><span class=\"ds-sig out\" style=\"--pos:0\"><span></span></span><b>Pintura vinilo blanco (galón)</b><em class=\"ds-st out\">Agotado</em></div></div>",
+      "css": ".ds-sig-rows{display:grid;width:420px;font:400 15px var(--f-body);color:var(--ink)}.ds-sig-row{display:flex;align-items:center;gap:12px;padding:9px 10px;border-bottom:1px solid var(--rule)}.ds-sig-row b{flex:1;font-weight:600}.ds-sig{position:relative;display:inline-block;width:40px;height:16px;flex:none}.ds-sig::before{content:'';position:absolute;left:0;right:0;top:7px;height:2px;border-radius:1px;background:var(--rule-strong)}.ds-sig::after{content:'';position:absolute;left:calc((100% - 8px)/3 + 3.5px);top:3px;width:1px;height:10px;background:var(--ink-3);opacity:.7}.ds-sig>span{position:absolute;top:2px;left:calc(var(--pos) * (100% - 8px));width:8px;height:12px;border-radius:2px;background:var(--c);box-shadow:0 1px 1.5px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35);transition:left .35s cubic-bezier(.16,1,.3,1)}.ds-sig.ok{--c:var(--sig-ok)}.ds-sig.low{--c:var(--sig-low)}.ds-sig.out{--c:var(--sig-out)}.ds-sig-row:hover .ds-sig.low{--pos:.6}.ds-st{font:600 .8125rem/1 var(--f-form);font-style:normal;letter-spacing:.02em}.ds-st.ok{color:var(--ok-ink)}.ds-st.low{color:var(--low-ink)}.ds-st.out{color:var(--out-ink)}"
+    },
+    {
+      "name": "Ruled Statement",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "The +/−/= statement shared by Hoy, Cruce de caja, Caja menor and Reportes.",
+      "html": "<dl class=\"ds-stmt\"><div><span>+</span><dt>Ventas en efectivo</dt><dd>$ 110.500</dd></div><div><span>+</span><dt>Servicios cobrados en efectivo</dt><dd>$ 30.000</dd></div><div><span>−</span><dt>Caja menor</dt><dd>$ 15.000</dd></div><div class=\"tot\"><span>=</span><dt>Efectivo esperado</dt><dd>$ 125.500</dd></div></dl>",
+      "css": ".ds-stmt{display:grid;margin:0;width:420px;padding:18px 20px 20px;background:var(--card);border:1px solid var(--rule);border-radius:7px;box-shadow:0 1px 2px rgba(31,42,68,.07),0 6px 16px -6px rgba(31,42,68,.12);font:400 15px/1.45 var(--f-body);color:var(--ink)}.ds-stmt>div{display:grid;grid-template-columns:18px 1fr auto;align-items:baseline;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule)}.ds-stmt span{font:600 1rem/1 var(--f-form);color:var(--ink-3);text-align:center}.ds-stmt dt{color:var(--ink-2)}.ds-stmt dd{margin:0;font:500 1.0625rem/1 var(--f-form);font-variant-numeric:tabular-nums;text-align:right}.ds-stmt .tot{border-bottom:0;border-top:2px solid var(--ink);padding-top:10px}.ds-stmt .tot dt{color:var(--ink);font-weight:600}.ds-stmt .tot dd{font-size:1.375rem;font-weight:600}"
+    },
+    {
+      "name": "Payment Tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Uppercase form-face tags for payment method and void state.",
+      "html": "<span class=\"ds-tag ef\">Efectivo</span> <span class=\"ds-tag tr\">Transferencia</span> <span class=\"ds-tag cr\">Crédito</span> <span class=\"ds-tag void\">Anulada</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:3px;font:600 .6875rem/1 var(--f-form);letter-spacing:.05em;text-transform:uppercase;background:var(--card-2);color:var(--ink-2);border:1px solid var(--rule)}.ds-tag.ef{background:#e5f0e8;border-color:#bfd8c6;color:var(--ok-ink)}.ds-tag.tr{background:var(--blue-wash);border-color:#bcd0ec;color:var(--blue)}.ds-tag.cr{background:var(--low-wash);border-color:#ecd28a;color:var(--low-ink)}.ds-tag.void{background:var(--red-wash);border-color:#e7b3ad;color:var(--out-ink)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Kárdex Cabinet",
+    "overview": "**Creative North Star: \"The Kárdex Cabinet\"**\n\nAppInventory is a visible-record card cabinet set on a counter PC. The shell is the cabinet itself, cabinet-steel green with index tabs along its lower edge; everything the owner works on is a buff card pulled out of it and laid on a cool office ground. Each card is written in blue-black ink, ruled like a ledger, and every figure on it is set in DIN forms with tabular digits so columns of pesos and quantities line up the way they would on a printed stock card.\n\nThe system is dense and quiet. Most of the screen is ink on card; color is spent only where money or stock state lives: ledger blue for entradas and the one primary action, ledger red for salidas, faltantes and negative results, and a fixed green/amber/red vocabulary for Disponible/Bajo/Agotado. Hierarchy comes from scale and rules, not from color or decoration: the sale total is the largest thing on screen, a statement total sits under a 2px ink rule, and ordinary rows are separated by hairlines.\n\nThe recurring signature is the kárdex signal, a small colored clip that slides along a short track with a tick at the minimum, leading every product row wherever a product appears. Its companion is the ruled statement, a +/−/= column of figures that shows where every cash and profit number comes from. No gradients, no glass.",
+    "keyCharacteristics": [
+      "Steel cabinet shell with index-tab navigation; buff card panels on a cool green-grey ground.",
+      "Bahnschrift (DIN) for headings, column heads and every figure, always tabular; Segoe UI for prose.",
+      "Color only where money or state lives.",
+      "Hairline row rules, 2px ink rules for heads and totals.",
+      "The kárdex signal leads every product row; the ruled +/−/= statement explains every computed figure.",
+      "Small, square-ish corners (2-8px) and soft, low shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Money-or-State Rule",
+        "body": "Color appears only where money or stock state lives. Labels, headings, chrome and empty states stay in ink and steel.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Inks Rule",
+        "body": "Blue means in, red means out, everywhere: kárdex entradas/salidas, statement results, payment tags. Never swap them, never use red for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Vocabulary Rule",
+        "body": "Stock state has exactly three words and three colors: Disponible (green), Bajo (amber), Agotado (red). Solid marks use the signal hues; words use the state inks.",
+        "section": "colors"
+      },
+      {
+        "name": "The Form Face Rule",
+        "body": "Every number, column head and heading is set in the form face with tabular numerals. Prose and product names stay in the body face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Scale Not Color Rule",
+        "body": "The importance of a figure is shown by size and by the rule above it, never by tinting it, unless it is negative.",
+        "section": "typography"
+      },
+      {
+        "name": "The Card-on-Ground Rule",
+        "body": "Work lives on card stock resting on the ground; steel is reserved for the cabinet (bar, tabs, selected segment, toasts). Never set a work surface in steel.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Double Rule",
+        "body": "A 2px ink rule means \"this is a head or a total\": table heads, table footers, statement totals, the sale footer, the kárdex card. Hairlines separate everything else.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** lead every product row with the kárdex signal, in every view where a product is listed.",
+      "**Do** show every computed cash or profit figure as a ruled +/−/= statement whose sources are visible.",
+      "**Do** set every figure, column head and heading in Bahnschrift with tabular numerals.",
+      "**Do** use ledger blue for entradas and ledger red for salidas and faltantes, without exception.",
+      "**Do** mark heads and totals with a 2px ink rule and separate rows with 1px hairlines.",
+      "**Do** keep work on card stock (#fbf8ef) over the ground and reserve steel for the shell, the selected segment and toasts.",
+      "**Do** keep one primary blue button per view, on the act that records something."
+    ],
+    "donts": [
+      "**Don't** add color to labels, headings or empty states; an icon takes color only from the action or state it belongs to.",
+      "**Don't** invent stock states or recolor Disponible/Bajo/Agotado.",
+      "**Don't** fetch or embed web fonts; the app must work offline as one file.",
+      "**Don't** use gradients, glass or backdrop blur.",
+      "**Don't** replace the statement with KPI tiles or the steel shell with a white POS and blue sidebar.",
+      "**Don't** round corners beyond 8px."
+    ]
+  }
+}
