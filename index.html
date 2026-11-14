@@ -63,6 +63,13 @@ kbd{font:600 .6875rem/1 var(--f-form);padding:3px 5px;border-radius:3px;border:1
 .tab[aria-current="page"] svg{opacity:1;color:var(--blue)}
 .tab:focus-visible{outline-offset:-3px}
 
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.login-card{width:100%;max-width:400px;display:grid;gap:16px}
+.login-brand{display:flex;align-items:center;gap:10px;font:700 1.375rem/1 var(--f-form)}
+.login-brand svg{width:34px;height:34px}
+.login-msg{min-height:1.25em;color:var(--red);font-size:.875rem}
+body.locked .bar,body.locked #notice,body.locked #view{display:none}
+body.saving{cursor:progress}
 .notice{max-width:1440px;margin:16px auto 0;padding:0 24px}
 .notice-in{display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:var(--r);background:var(--low-wash);border:1px solid #ecd28a;color:#4f3a00}
 .notice-in.err{background:var(--red-wash);border-color:#e7b3ad;color:#6d1812}
@@ -400,6 +407,17 @@ dialog.cfm[open]{animation:pop .18s var(--ease)}
   </defs>
 </svg>
 
+<div class="login" id="login" hidden>
+  <form class="panel login-card" id="login-form">
+    <div class="login-brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="20" rx="3" fill="#2f3b37"/><path d="M7 9V5.5A2.5 2.5 0 0 1 9.5 3h7A2.5 2.5 0 0 1 19 5.5V9" fill="#9fb3ad"/><path d="M8 16.5h16M8 21.5h10" stroke="#fbf8ef" stroke-width="2"/><path d="M21 21.5h3" stroke="#e8a29b" stroke-width="2"/></svg>AppInventory</div>
+    <p class="muted" style="margin:0">Inicia sesión para entrar al inventario de la ferretería.</p>
+    <label class="field"><span>Correo</span><input class="in" type="email" name="email" autocomplete="username" required></label>
+    <label class="field"><span>Contraseña</span><input class="in" type="password" name="password" autocomplete="current-password" required></label>
+    <p class="login-msg" id="login-msg" role="alert"></p>
+    <button class="btn primary big" id="login-btn">Entrar</button>
+  </form>
+</div>
+
 <header class="bar">
   <div class="bar-in">
     <div class="brand">
@@ -418,6 +436,7 @@ dialog.cfm[open]{animation:pop .18s var(--ease)}
 <dialog class="sheet" id="sheet"></dialog>
 <dialog class="cfm" id="cfm"></dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -465,24 +484,16 @@ const daysAgo = ts => Math.floor((Date.now() - ts) / 86400000);
 const agoTxt = ts => { const d = daysAgo(ts); return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`; };
 
 /* =========================================================
-   Base de datos (IndexedDB)
+   Base de datos (Supabase, con inicio de sesión)
    ========================================================= */
+const SUPABASE_URL = 'https://xbudpsbtzsqfanlzyfnp.supabase.co';
+// Llave pública: sin la sesión de la dueña no da acceso a ningún dato (RLS en Supabase).
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhidWRwc2J0enNxZmFubHp5Zm5wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2ODc3NjIsImV4cCI6MjExMDI2Mzc2Mn0.wSZ1M5QdtrBS4zXIHHYayjpw2zA0UdO7F3KdmZlmCFg';
+const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 const STORES = ['productos', 'movimientos', 'ventas', 'servicios', 'compras', 'caja', 'cierres', 'config'];
-let DB = null, storageError = false;
+let SAVING = false, offline = !navigator.onLine, lastLoad = 0;
 const S = {productos: [], movimientos: [], ventas: [], servicios: [], compras: [], caja: [], cierres: [], cfg: null};
 
-function idbOpen() {
-  return new Promise((res, rej) => {
-    if (!('indexedDB' in window)) return rej(new Error('sin IndexedDB'));
-    const r = indexedDB.open('appinventory', 1);
-    r.onupgradeneeded = () => { const db = r.result; STORES.forEach(s => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s, {keyPath: 'id'}); }); };
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
-  });
-}
-function idbAll(store) {
-  return new Promise((res, rej) => { const r = DB.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-}
 function applyMem(ops) {
   for (const o of ops) {
     if (o.s === 'config') { S.cfg = o.put; continue; }
@@ -491,27 +502,47 @@ function applyMem(ops) {
     else { const i = arr.findIndex(x => x.id === o.del); if (i >= 0) arr.splice(i, 1); }
   }
 }
-function commit(ops) {
-  applyMem(ops);
-  if (!DB) return Promise.resolve();
-  return new Promise((res, rej) => {
-    const tx = DB.transaction([...new Set(ops.map(o => o.s))], 'readwrite');
-    for (const o of ops) { const st = tx.objectStore(o.s); o.put ? st.put(o.put) : st.delete(o.del); }
-    tx.oncomplete = () => res();
-    tx.onerror = tx.onabort = () => rej(tx.error);
-  }).catch(err => { toast('No se pudo guardar en este navegador: ' + (err && err.message || err), 'err'); throw err; });
+const errTxt = err => { const m = (err && (err.message || String(err))) || ''; return !navigator.onLine || /fetch|network|load failed/i.test(m) ? 'no hay conexión a internet' : m; };
+// Primero guarda en Supabase (todo o nada) y sólo entonces cambia lo que se ve en pantalla.
+async function commit(ops) {
+  if (SAVING) { toast('Espera un momento: todavía se está guardando lo anterior.', 'err'); throw new Error('ocupado'); }
+  SAVING = true; document.body.classList.add('saving');
+  try {
+    const {error} = await sb.rpc('app_commit', {ops});
+    if (error) throw error;
+    applyMem(ops);
+  } catch (err) {
+    if (err.message !== 'ocupado') toast(`No se guardó: ${errTxt(err)}. Inténtalo de nuevo.`, 'err');
+    throw err;
+  } finally { SAVING = false; document.body.classList.remove('saving'); }
 }
 async function replaceAll(datos) {
-  if (DB) await new Promise((res, rej) => {
-    const tx = DB.transaction(STORES, 'readwrite');
-    STORES.forEach(s => {
-      const st = tx.objectStore(s); st.clear();
-      if (s === 'config') { if (datos.config) st.put(datos.config); }
-      else (datos[s] || []).forEach(x => st.put(x));
-    });
-    tx.oncomplete = res; tx.onerror = tx.onabort = () => rej(tx.error);
-  });
+  const {error} = await sb.rpc('app_replace', {datos});
+  if (error) throw error;
   STORES.forEach(s => { if (s === 'config') S.cfg = datos.config; else S[s] = (datos[s] || []).slice(); });
+}
+async function loadAll() {
+  const {data, error} = await sb.rpc('app_load');
+  if (error) throw error;
+  STORES.forEach(s => { if (s === 'config') S.cfg = data.config || null; else S[s] = data[s] || []; });
+  lastLoad = Date.now();
+  return data;
+}
+// Datos que la app guardaba antes en este navegador (IndexedDB), para subirlos la primera vez.
+async function localData() {
+  try {
+    if (!('indexedDB' in window)) return null;
+    if (indexedDB.databases && !(await indexedDB.databases()).some(d => d.name === 'appinventory')) return null;
+    const db = await new Promise((res, rej) => { const r = indexedDB.open('appinventory', 1); r.onupgradeneeded = () => STORES.forEach(st => r.result.createObjectStore(st, {keyPath: 'id'})); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const d = {};
+    for (const st of STORES) {
+      if (!db.objectStoreNames.contains(st)) continue;
+      const all = await new Promise((res, rej) => { const r = db.transaction(st).objectStore(st).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      if (st === 'config') d.config = all.find(x => x.id === 'config') || null; else d[st] = all;
+    }
+    db.close();
+    return d;
+  } catch { return null; }
 }
 
 const defaultCfg = () => ({id: 'config', unidades: ['Unidades', 'Metros', 'Centímetros'], seq: {venta: 0, servicio: 0, compra: 0}, creado: Date.now(), ultimoBackup: null, saldos: {}});
@@ -553,7 +584,6 @@ function buscar(q) {
 }
 function cajaDia(dia) {
   const vs = S.ventas.filter(v => v.dia === dia && !v.anulada);
-  const ss = S.servicios.filter(s => s.dia === dia && !s.anulado && s.cobro > 0);
   const cs = S.compras.filter(c => c.dia === dia && !c.anulada);
   const prev = S.cierres.filter(c => c.id < dia).sort((a, b) => b.id.localeCompare(a.id))[0];
   const manual = S.cfg.saldos && S.cfg.saldos[dia];
@@ -561,24 +591,22 @@ function cajaDia(dia) {
   const r = {
     dia, saldoInicial, saldoDesde: manual != null ? 'manual' : prev ? prev.id : null,
     ventasEf: sum(vs, 'efectivo'), ventasTr: sum(vs, 'transferencia'),
-    servEf: sum(ss.filter(s => s.pago === 'efectivo'), 'cobro'), servTr: sum(ss.filter(s => s.pago === 'transferencia'), 'cobro'),
     cajaMenor: sum(S.caja.filter(c => c.dia === dia), 'valor'),
     comprasEf: sum(cs.filter(c => c.pago === 'efectivo'), 'total'), comprasBanco: sum(cs.filter(c => c.pago === 'banco'), 'total'),
   };
-  r.esperado = r.saldoInicial + r.ventasEf + r.servEf - r.cajaMenor - r.comprasEf;
-  r.bancos = r.ventasTr + r.servTr - r.comprasBanco;
+  r.esperado = r.saldoInicial + r.ventasEf - r.cajaMenor - r.comprasEf;
+  r.bancos = r.ventasTr - r.comprasBanco;
   return r;
 }
 function resumen(desde, hasta) {
   const inR = x => x.dia >= desde && x.dia <= hasta;
   const vs = S.ventas.filter(v => !v.anulada && inR(v));
-  const ss = S.servicios.filter(s => !s.anulado && inR(s));
   const cs = S.caja.filter(inR);
-  const r = {vs, ss, cs, ventas: sum(vs, 'total'), costo: sum(vs, 'costo'), servIng: sum(ss, 'cobro'), insumos: sum(ss, 'costo'), caja: sum(cs, 'valor')};
+  const r = {vs, cs, ventas: sum(vs, 'total'), costo: sum(vs, 'costo'), caja: sum(cs, 'valor')};
   r.bruta = r.ventas - r.costo;
-  r.neta = r.bruta + r.servIng - r.insumos - r.caja;
-  r.efectivo = sum(vs, 'efectivo') + sum(ss.filter(s => s.pago === 'efectivo'), 'cobro');
-  r.transferencia = sum(vs, 'transferencia') + sum(ss.filter(s => s.pago === 'transferencia'), 'cobro');
+  r.neta = r.bruta - r.caja;
+  r.efectivo = sum(vs, 'efectivo');
+  r.transferencia = sum(vs, 'transferencia');
   return r;
 }
 
@@ -630,7 +658,7 @@ const emptyBlock = (ic, title, text, compact) => `<div class="empty${compact ? '
    Navegación
    ========================================================= */
 const TABS = [
-  ['vender', 'Vender', 'cart'], ['inventario', 'Inventario', 'box'], ['servicios', 'Servicios', 'wrench'],
+  ['vender', 'Vender', 'cart'], ['inventario', 'Inventario', 'box'],
   ['compras', 'Compras', 'truck'], ['caja', 'Caja menor', 'wallet'], ['cruce', 'Cruce de caja', 'scale'], ['reportes', 'Reportes', 'chart'],
 ];
 let TAB = 'vender';
@@ -648,16 +676,16 @@ function renderBackupState() {
   $('#backupDot').className = 'dot' + (due || !last ? ' due' : '');
 }
 function hasRealData() { return S.ventas.length || S.compras.length || S.servicios.length || S.productos.some(p => !p.ejemplo); }
-function backupDue() { const ref = S.cfg.ultimoBackup || S.cfg.creado; return hasRealData() && daysAgo(ref) >= 7; }
+function backupDue() { const ref = S.cfg.ultimoBackup || S.cfg.creado; return hasRealData() && daysAgo(ref) >= 30; }
 function renderNotice() {
   const n = $('#notice');
-  if (storageError) {
+  if (offline) {
     n.hidden = false;
-    n.innerHTML = `<div class="notice-in err">${icon('alert')}<p><b>Este navegador no está guardando los datos.</b> Lo que registres se perderá al cerrar la pestaña. Abre el archivo con Google Chrome o Microsoft Edge.</p></div>`;
+    n.innerHTML = `<div class="notice-in err">${icon('alert')}<p><b>Sin conexión a internet.</b> Los datos se guardan en la nube: lo que registres no se guardará hasta que vuelva el internet.</p></div>`;
   } else if (backupDue()) {
     const ref = S.cfg.ultimoBackup;
     n.hidden = false;
-    n.innerHTML = `<div class="notice-in">${icon('shield')}<p><b>${ref ? `Tu última copia de seguridad fue ${agoTxt(ref)}.` : 'Todavía no has hecho una copia de seguridad.'}</b> Los datos viven sólo en este navegador; una copia te protege si el PC falla.</p><button class="btn sm" data-action="export-backup">${icon('download')}Hacer copia ahora</button></div>`;
+    n.innerHTML = `<div class="notice-in">${icon('shield')}<p><b>${ref ? `Tu última copia de seguridad fue ${agoTxt(ref)}.` : 'Todavía no has hecho una copia de seguridad.'}</b> Los datos están en la nube; una copia extra en tu correo o en una USB nunca sobra.</p><button class="btn sm" data-action="export-backup">${icon('download')}Hacer copia ahora</button></div>`;
   } else { n.hidden = true; n.innerHTML = ''; }
 }
 function go(tab, {focus = true} = {}) {
@@ -733,15 +761,14 @@ function bindPicker(key, opts) {
 const focusPicker = key => { const i = $('#pk-' + key); if (i) i.focus(); };
 
 /* =========================================================
-   Borradores (venta, servicio, compra)
+   Borradores (venta, compra)
    ========================================================= */
 const D = {
   venta: {lineas: [], pago: 'efectivo', mixtoEf: '', pagaCon: ''},
-  serv: {lineas: [], fecha: '', tecnico: '', desc: '', cobro: '', pago: 'efectivo'},
   comp: {lineas: [], fecha: '', proveedor: '', pago: 'efectivo'},
 };
 const newVenta = () => ({lineas: [], pago: 'efectivo', mixtoEf: '', pagaCon: ''});
-function lineTotal(kind, l) { const q = parseNum(l.q); const pr = kind === 'serv' ? (P(l.pid)?.costo || 0) : parseNum(l.pr); return (q > 0 && pr >= 0) ? Math.round(q * pr) : 0; }
+function lineTotal(kind, l) { const q = parseNum(l.q); const pr = parseNum(l.pr); return (q > 0 && pr >= 0) ? Math.round(q * pr) : 0; }
 const draftTotal = kind => sum(D[kind].lineas, l => lineTotal(kind, l));
 function addLine(kind, p) {
   const d = D[kind];
@@ -749,7 +776,7 @@ function addLine(kind, p) {
   let idx = i;
   if (i >= 0) { const l = d.lineas[i]; const q = parseNum(l.q); l.q = numTxt((q > 0 ? q : 0) + 1); }
   else {
-    d.lineas.push({pid: p.id, q: '1', pr: kind === 'venta' ? numTxt(p.precio) : kind === 'comp' ? numTxt(Math.round(p.costo)) : ''});
+    d.lineas.push({pid: p.id, q: '1', pr: kind === 'venta' ? numTxt(p.precio) : numTxt(Math.round(p.costo))});
     idx = d.lineas.length - 1;
   }
   renderLines(kind);
@@ -767,15 +794,14 @@ function renderLines(kind) {
   const box = $(`#lines-${kind}`); if (!box) return;
   const d = D[kind];
   if (!d.lineas.length) {
-    const msg = {venta: ['Venta vacía', 'Escribe el nombre de un producto en la lupa y presiona Enter.'], serv: ['Sin insumos', 'Busca los productos que el técnico se llevó para el servicio.'], comp: ['Sin productos', 'Busca lo que llegó del proveedor; si es nuevo, créalo desde la lupa.']}[kind];
-    box.innerHTML = emptyBlock(kind === 'venta' ? 'cart' : kind === 'serv' ? 'wrench' : 'truck', msg[0], msg[1], kind !== 'venta');
+    const msg = {venta: ['Venta vacía', 'Escribe el nombre de un producto en la lupa y presiona Enter.'], comp: ['Sin productos', 'Busca lo que llegó del proveedor; si es nuevo, créalo desde la lupa.']}[kind];
+    box.innerHTML = emptyBlock(kind === 'venta' ? 'cart' : 'truck', msg[0], msg[1], kind !== 'venta');
   } else {
-    const heads = kind === 'venta' ? '<th class="num">Precio unit.</th><th class="num hide-sm">Subtotal</th>' : kind === 'comp' ? '<th class="num">Costo unit.</th><th class="num">Subtotal</th>' : '<th class="num">Costo</th>';
+    const heads = kind === 'venta' ? '<th class="num">Precio unit.</th><th class="num hide-sm">Subtotal</th>' : '<th class="num">Costo unit.</th><th class="num">Subtotal</th>';
     box.innerHTML = `<div class="tbl-wrap"><table class="tbl lines"><thead><tr><th>Producto</th><th class="num">Cantidad</th>${heads}<th class="act"><span class="sr-only">Quitar</span></th></tr></thead><tbody>
       ${d.lineas.map((l, i) => {
         const p = P(l.pid) || {nombre: '—', unidad: ''}; const n = lineNote(kind, l);
-        const prCell = kind === 'serv' ? `<td class="num fig" id="sub-${kind}-${i}">${money(lineTotal(kind, l))}</td>` :
-          `<td class="num"><span class="qty-cell"><span class="unit sm-only">${kind === 'venta' ? 'Precio c/u' : 'Costo c/u'}</span><input class="in num price ln-in" id="ln-${kind}-${i}-pr" data-k="${kind}" data-i="${i}" data-f="pr" value="${esc(l.pr)}" inputmode="decimal" aria-label="${kind === 'venta' ? 'Precio unitario' : 'Costo unitario'} de ${esc(p.nombre)}"></span></td>
+        const prCell = `<td class="num"><span class="qty-cell"><span class="unit sm-only">${kind === 'venta' ? 'Precio c/u' : 'Costo c/u'}</span><input class="in num price ln-in" id="ln-${kind}-${i}-pr" data-k="${kind}" data-i="${i}" data-f="pr" value="${esc(l.pr)}" inputmode="decimal" aria-label="${kind === 'venta' ? 'Precio unitario' : 'Costo unitario'} de ${esc(p.nombre)}"></span></td>
            <td class="num fig${kind === 'venta' ? ' hide-sm' : ''}" id="sub-${kind}-${i}">${money(lineTotal(kind, l))}</td>`;
         return `<tr><td><span class="ln-name">${esc(p.nombre)}</span><span class="ln-note${n.warn ? ' warn' : ''}" id="note-${kind}-${i}">${esc(n.txt)}</span></td>
           <td class="num"><span class="qty-cell"><input class="in num qty ln-in" id="ln-${kind}-${i}-q" data-k="${kind}" data-i="${i}" data-f="q" value="${esc(l.q)}" inputmode="decimal" aria-label="Cantidad de ${esc(p.nombre)}"><span class="unit">${esc(abbr(p.unidad))}</span></span></td>
@@ -791,8 +817,6 @@ function updateTotals(kind) {
     const el = $('#tot-venta'); if (el) el.textContent = money(t);
     const c = $('#tot-venta-n'); if (c) { const n = D.venta.lineas.length; c.textContent = n ? `${n} producto${n > 1 ? 's' : ''}` : 'Sin productos'; }
     updatePayCalc();
-  } else if (kind === 'serv') {
-    const el = $('#tot-serv'); if (el) el.textContent = money(draftTotal('serv'));
   } else {
     const el = $('#tot-comp'); if (el) el.textContent = money(draftTotal('comp'));
   }
@@ -888,8 +912,8 @@ function renderSideHoy() {
       <dl class="stmt">
         <div class="stmt-r"><span class="op"></span><dt>Ventas <span class="muted">(${r.vs.length})</span></dt><dd>${money(r.ventas)}</dd></div>
         <div class="stmt-r"><span class="op"></span><dt>Efectivo esperado en caja</dt><dd>${money(cj.esperado)}</dd></div>
-        <div class="stmt-r"><span class="op"></span><dt>Entró por transferencia</dt><dd>${money(cj.ventasTr + cj.servTr)}</dd></div>
-        <div class="stmt-r tot big"><span class="op"></span><dt>Ganancia de hoy<small>Ventas menos costo, servicios y caja menor</small></dt><dd class="${r.neta < 0 ? 'neg' : ''}">${money(r.neta)}</dd></div>
+        <div class="stmt-r"><span class="op"></span><dt>Entró por transferencia</dt><dd>${money(cj.ventasTr)}</dd></div>
+        <div class="stmt-r tot big"><span class="op"></span><dt>Ganancia de hoy<small>Ventas menos costo y caja menor</small></dt><dd class="${r.neta < 0 ? 'neg' : ''}">${money(r.neta)}</dd></div>
       </dl>
     </section>
     <section class="panel" aria-labelledby="h-bajo">
@@ -1016,7 +1040,7 @@ function productoForm(p, {prefill = '', onSaved} = {}) {
         <label class="field"><span>Unidad de medida</span><select class="in" name="unidad">${units.map(u => `<option${u === p.unidad ? ' selected' : ''}>${esc(u)}</option>`).join('')}${!units.includes(p.unidad) && p.unidad ? `<option selected>${esc(p.unidad)}</option>` : ''}<option value="__otra">Otra unidad…</option></select></label>
         <label class="field" id="pf-otra" hidden><span>Nombre de la nueva unidad</span><input class="in" name="otra" placeholder="Ej.: Kilos, Litros"></label>
       </div>
-      ${nuevo ? `<label class="field"><span>Existencia inicial</span><input class="in num" name="existencia" inputmode="decimal" value="${esc(numTxt(parseNum(p.existencia)))}" placeholder="0"><small>Cuánto hay hoy en la ferretería. Después sólo cambia con ventas, servicios, compras o un ajuste.</small></label>`
+      ${nuevo ? `<label class="field"><span>Existencia inicial</span><input class="in num" name="existencia" inputmode="decimal" value="${esc(numTxt(parseNum(p.existencia)))}" placeholder="0"><small>Cuánto hay hoy en la ferretería. Después sólo cambia con ventas, compras o un ajuste.</small></label>`
         : `<div class="field"><span>Existencia</span><div class="margin-hint">${qty(p.existencia)} ${esc(abbr(p.unidad))} — para corregirla usa <button type="button" class="link" data-action="adjust" data-id="${p.id}">Ajustar existencia</button></div></div>`}
       <div class="row">
         <label class="field"><span>Costo de compra (por unidad de medida)</span><input class="in num" name="costo" inputmode="numeric" value="${esc(p.costo === '' ? '' : nf0.format(Math.round(p.costo)))}" placeholder="$ 0"></label>
@@ -1130,82 +1154,9 @@ async function delProduct(p) {
 }
 
 /* =========================================================
-   SERVICIOS
+   Utilidades de formularios
    ========================================================= */
 function datalist(id, values) { return `<datalist id="${id}">${[...new Set(values.filter(Boolean))].slice(-30).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`; }
-function viewServicios() {
-  const d = D.serv; if (!d.fecha) d.fecha = today();
-  const mes = monthStart(today());
-  const lista = S.servicios.filter(s => s.dia >= mes).sort((a, b) => b.ts - a.ts);
-  const act = lista.filter(s => !s.anulado);
-  $('#view').innerHTML = `<div class="split">
-    <section class="panel" aria-labelledby="h-serv">
-      <div class="panel-h"><h2 id="h-serv">Registrar servicio</h2><span class="sub">Saca insumos del inventario; no es una venta</span></div>
-      <div class="form">
-        <div class="row">
-          <label class="field"><span>Fecha</span><input type="date" class="in" id="sv-fecha" value="${d.fecha}" max="${today()}"></label>
-          <label class="field"><span>Técnico</span><input class="in" id="sv-tec" value="${esc(d.tecnico)}" list="dl-tec" placeholder="Nombre del técnico" autocomplete="off"></label>
-        </div>
-        ${datalist('dl-tec', S.servicios.map(s => s.tecnico))}
-        <label class="field"><span>Servicio o cliente</span><input class="in" id="sv-desc" value="${esc(d.desc)}" placeholder="Ej.: Instalación de lavamanos — Sra. Gómez, calle 12"></label>
-        <div class="field"><span class="lbl">Insumos usados</span>${pickerHTML('serv', 'Buscar insumo por nombre…')}</div>
-        <div id="lines-serv"></div>
-        <div class="row" style="align-items:end">
-          <label class="field"><span>Valor cobrado por el servicio (opcional)</span><input class="in num" id="sv-cobro" inputmode="numeric" value="${esc(d.cobro)}" placeholder="$ 0"></label>
-          <fieldset class="seg" id="sv-pago" ${parseNum(d.cobro) > 0 ? '' : 'hidden'}><legend>Forma de pago del servicio</legend>
-            ${[['efectivo', 'Efectivo', 'cash'], ['transferencia', 'Transferencia', 'bank']].map(([v, l, ic]) => `<input type="radio" name="sv-pago" id="svp-${v}" value="${v}"${d.pago === v ? ' checked' : ''}><label for="svp-${v}">${icon(ic)}${l}</label>`).join('')}
-          </fieldset>
-        </div>
-        <div class="sale-foot">
-          <div class="total"><span>Costo de insumos</span><strong id="tot-serv" style="font-size:2rem">$ 0</strong></div>
-          <button class="btn primary big" data-action="save-serv">${icon('check')}Registrar servicio</button>
-        </div>
-      </div>
-    </section>
-    <section class="panel" aria-labelledby="h-servl">
-      <div class="panel-h"><h3 id="h-servl">Servicios de ${fmtDay(mes, {month: 'long'})}</h3><span class="sub">${act.length} · insumos ${money(sum(act, 'costo'))} · cobrado ${money(sum(act, 'cobro'))}</span></div>
-      ${lista.length ? `<ul class="side-list sales-today">${lista.map(s => `<li class="${s.anulado ? 'void' : ''}">
-        <span class="t">${fmtShort(s.dia)}</span>
-        <span class="d"><b>${esc(s.tecnico || 'Sin técnico')}</b> ${s.anulado ? '<span class="tag void">Anulado</span>' : s.cobro > 0 ? pagoTag(s.pago) : ''}<span>${esc(s.descripcion || '')}${s.descripcion ? ' — ' : ''}${esc(s.lineas.map(l => `${qty(l.cantidad)} ${abbr(l.unidad)} ${l.nombre}`).join(' · '))}</span></span>
-        <span class="v" title="Costo de insumos${s.cobro ? ' / cobrado' : ''}">${money(s.costo)}${s.cobro ? `<br><span class="muted" style="font-size:.8125rem">cobró ${money(s.cobro)}</span>` : ''}</span>
-        ${s.anulado ? '<span></span>' : `<button class="ibtn del" data-action="anular-serv" data-id="${s.id}" title="Anular servicio" aria-label="Anular servicio">${icon('undo')}</button>`}</li>`).join('')}</ul>`
-        : emptyBlock('wrench', 'Sin servicios este mes', 'Cada vez que el técnico saque material para un trabajo, regístralo aquí para que el inventario cuadre.', true)}
-    </section></div>`;
-  bindPicker('serv', {onPick: p => addLine('serv', p), precio: 'costo'});
-  $('#sv-fecha').addEventListener('change', e => d.fecha = e.target.value);
-  $('#sv-tec').addEventListener('input', e => d.tecnico = e.target.value);
-  $('#sv-desc').addEventListener('input', e => d.desc = e.target.value);
-  $('#sv-cobro').addEventListener('input', e => { d.cobro = e.target.value; $('#sv-pago').hidden = !(parseNum(d.cobro) > 0); });
-  $('#sv-pago').addEventListener('change', e => d.pago = e.target.value);
-  renderLines('serv');
-}
-async function saveServ() {
-  const d = D.serv;
-  if (!d.fecha) { toast('Elige la fecha del servicio.', 'err'); return; }
-  if (!d.tecnico.trim() && !d.desc.trim()) { toast('Escribe el técnico o el servicio, para saber a qué corresponde.', 'err'); $('#sv-tec').focus(); return; }
-  if (!d.lineas.length) { toast('Agrega los insumos que se usaron.', 'err'); focusPicker('serv'); return; }
-  for (const l of d.lineas) if (!(parseNum(l.q) > 0) || !P(l.pid)) { toast('Revisa las cantidades de los insumos.', 'err'); return; }
-  const cobro = d.cobro.trim() ? parseNum(d.cobro) : 0;
-  if (!(cobro >= 0)) { toast('El valor cobrado debe ser un número.', 'err'); return; }
-  const n = S.cfg.seq.servicio + 1, ts = Date.now();
-  const lineas = d.lineas.map(l => { const p = P(l.pid); return {pid: p.id, nombre: p.nombre, unidad: p.unidad, cantidad: round3(parseNum(l.q)), costo: p.costo}; });
-  const sv = {id: uid(), n, ts, dia: d.fecha, tecnico: d.tecnico.trim(), descripcion: d.desc.trim(), lineas, costo: Math.round(sum(lineas, l => l.cantidad * l.costo)), cobro: Math.round(cobro), pago: cobro > 0 ? d.pago : null, anulado: false};
-  const ops = [{s: 'servicios', put: sv}, {s: 'config', put: {...S.cfg, seq: {...S.cfg.seq, servicio: n}}}], delta = {};
-  lineas.forEach(l => delta[l.pid] = (delta[l.pid] || 0) - l.cantidad);
-  for (const [pid, dq] of Object.entries(delta)) { const p = P(pid); ops.push({s: 'productos', put: {...p, existencia: round3(p.existencia + dq)}}, mov(pid, dq, 'servicio', `Servicio${sv.tecnico ? ' — ' + sv.tecnico : ''}${sv.descripcion ? ': ' + sv.descripcion : ''}`, sv.id, sv.dia, ts)); }
-  await commit(ops);
-  D.serv = {lineas: [], fecha: d.fecha, tecnico: d.tecnico, desc: '', cobro: '', pago: 'efectivo'};
-  toast(`Servicio registrado · insumos ${money(sv.costo)}`);
-  viewServicios(); renderNotice(); renderBackupState();
-}
-async function anularServ(id) {
-  const s = S.servicios.find(x => x.id === id); if (!s || s.anulado) return;
-  if (!await confirmar({titulo: '¿Anular este servicio?', texto: `Los insumos vuelven al inventario${s.cobro ? ` y los ${money(s.cobro)} cobrados salen de la caja` : ''}. Esto no se puede deshacer.`, ok: 'Anular servicio', peligro: true})) return;
-  const ts = Date.now(), ops = [{s: 'servicios', put: {...s, anulado: true, anuladoTs: ts}}], delta = {};
-  s.lineas.forEach(l => delta[l.pid] = (delta[l.pid] || 0) + l.cantidad);
-  for (const [pid, dq] of Object.entries(delta)) { const p = P(pid); if (!p) continue; ops.push({s: 'productos', put: {...p, existencia: round3(p.existencia + dq)}}, mov(pid, dq, 'anulacion', 'Anulación de servicio', s.id, today(), ts)); }
-  await commit(ops); toast('Servicio anulado; los insumos volvieron al inventario.'); rerender();
-}
 
 /* =========================================================
    COMPRAS
@@ -1306,7 +1257,7 @@ function viewCaja() {
         </fieldset>
         <label class="field"><span>Motivo</span><input class="in" name="motivo" placeholder="Ej.: bolsas, almuerzo del técnico, domicilio"></label>
         <label class="field"><span>Entregado a (opcional)</span><input class="in" name="a" list="dl-a" placeholder="¿Quién recibió la plata?" autocomplete="off"></label>
-        ${datalist('dl-a', [...S.caja.map(c => c.entregadoA), ...S.servicios.map(s => s.tecnico)])}
+        ${datalist('dl-a', S.caja.map(c => c.entregadoA))}
         <div class="sale-foot" style="justify-content:flex-end"><button class="btn primary big">${icon('check')}Registrar salida</button></div>
       </form>
     </section>
@@ -1363,7 +1314,7 @@ function viewCruce() {
           <dl class="stmt">
             <div class="stmt-r"><span class="op"></span><dt>Saldo inicial<small>${cerrado ? 'Al cerrar' : desde}</small></dt><dd>${cerrado ? money(src.saldoInicial) : `<input class="in num" id="cr-saldo" inputmode="numeric" value="${esc(nf0.format(cj.saldoInicial))}" aria-label="Saldo inicial">`}</dd></div>
             <div class="stmt-r"><span class="op">+</span><dt>Ventas en efectivo</dt><dd>${money(src.ventasEf)}</dd></div>
-            <div class="stmt-r"><span class="op">+</span><dt>Servicios cobrados en efectivo</dt><dd>${money(src.servEf)}</dd></div>
+            ${src.servEf ? `<div class="stmt-r"><span class="op">+</span><dt>Servicios cobrados en efectivo</dt><dd>${money(src.servEf)}</dd></div>` : ''}
             <div class="stmt-r"><span class="op">−</span><dt>Caja menor</dt><dd>${money(src.cajaMenor)}</dd></div>
             <div class="stmt-r"><span class="op">−</span><dt>Compras pagadas en efectivo</dt><dd>${money(src.comprasEf)}</dd></div>
             <div class="stmt-r tot"><span class="op">=</span><dt>Efectivo esperado</dt><dd id="cr-esp">${money(src.esperado)}</dd></div>
@@ -1375,7 +1326,7 @@ function viewCruce() {
           <h3 style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${icon('bank').replace('<svg', '<svg style="width:19px;height:19px;color:var(--blue)"')}Bancos</h3>
           <dl class="stmt">
             <div class="stmt-r"><span class="op">+</span><dt>Ventas por transferencia</dt><dd>${money(src.ventasTr)}</dd></div>
-            <div class="stmt-r"><span class="op">+</span><dt>Servicios por transferencia</dt><dd>${money(src.servTr)}</dd></div>
+            ${src.servTr ? `<div class="stmt-r"><span class="op">+</span><dt>Servicios por transferencia</dt><dd>${money(src.servTr)}</dd></div>` : ''}
             <div class="stmt-r"><span class="op">−</span><dt>Compras pagadas por banco</dt><dd>${money(src.comprasBanco)}</dd></div>
             <div class="stmt-r tot"><span class="op">=</span><dt>Movimiento en bancos del día</dt><dd>${money(src.bancos)}</dd></div>
           </dl>
@@ -1496,20 +1447,18 @@ function viewReportes() {
         <div class="stmt-r"><span class="op"></span><dt>Ventas <span class="muted">(${r.vs.length})</span></dt><dd>${money(r.ventas)}</dd></div>
         <div class="stmt-r"><span class="op">−</span><dt>Costo de lo vendido</dt><dd>${money(r.costo)}</dd></div>
         <div class="stmt-r tot big"><span class="op">=</span><dt>Ganancia bruta</dt><dd class="${r.bruta < 0 ? 'neg' : ''}">${money(r.bruta)}</dd></div>
-        <div class="stmt-r after"><span class="op">+</span><dt>Ingresos por servicios <span class="muted">(${r.ss.length})</span></dt><dd>${money(r.servIng)}</dd></div>
-        <div class="stmt-r"><span class="op">−</span><dt>Costo de insumos usados en servicios</dt><dd>${money(r.insumos)}</dd></div>
-        <div class="stmt-r"><span class="op">−</span><dt>Gastos de caja menor</dt><dd>${money(r.caja)}</dd></div>
+        <div class="stmt-r after"><span class="op">−</span><dt>Gastos de caja menor</dt><dd>${money(r.caja)}</dd></div>
         <div class="stmt-r tot big"><span class="op">=</span><dt>Ganancia neta</dt><dd class="${r.neta < 0 ? 'neg' : ''}">${money(r.neta)}</dd></div>
       </dl>
       <h3 style="margin:26px 0 4px">Cómo entró la plata</h3>
-      <p class="hint" style="margin:0 0 6px">Ventas y servicios cobrados en el periodo, según la forma de pago.</p>
+      <p class="hint" style="margin:0 0 6px">Ventas del periodo, según la forma de pago.</p>
       <dl class="stmt">
         <div class="stmt-r"><span class="op"></span><dt>En efectivo</dt><dd>${money(r.efectivo)}</dd></div>
         <div class="stmt-r"><span class="op"></span><dt>Por transferencia</dt><dd>${money(r.transferencia)}</dd></div>
       </dl></div>
       <div>
         <h3 style="margin-bottom:8px">${per.chartTitle}</h3>
-        <div class="chart">${pts.some(p => p.v) ? chartSVG(pts) : emptyBlock('chart', 'Sin movimientos en este periodo', 'La gráfica se llena sola con las ventas, servicios y caja menor que registres cada día.', true)}</div>
+        <div class="chart">${pts.some(p => p.v) ? chartSVG(pts) : emptyBlock('chart', 'Sin movimientos en este periodo', 'La gráfica se llena sola con las ventas y la caja menor que registres cada día.', true)}</div>
       </div>
     </div>
   </section>
@@ -1540,11 +1489,9 @@ function repNav(d) {
 function exportRep() {
   const per = periodo(), r = resumen(per.desde, per.hasta);
   const rows = [['AppInventory — Reporte de ganancia'], ['Periodo', per.label], ['Desde', per.desde, 'Hasta', per.hasta], [],
-    ['Concepto', 'Valor'], ['Ventas', r.ventas], ['Costo de lo vendido', r.costo], ['Ganancia bruta', r.bruta], ['Ingresos por servicios', r.servIng], ['Costo de insumos en servicios', r.insumos], ['Gastos de caja menor', r.caja], ['Ganancia neta', r.neta], ['Recibido en efectivo', r.efectivo], ['Recibido por transferencia', r.transferencia], [],
+    ['Concepto', 'Valor'], ['Ventas', r.ventas], ['Costo de lo vendido', r.costo], ['Ganancia bruta', r.bruta], ['Gastos de caja menor', r.caja], ['Ganancia neta', r.neta], ['Recibido en efectivo', r.efectivo], ['Recibido por transferencia', r.transferencia], [],
     ['Detalle de ventas'], ['Fecha', 'Hora', 'Venta', 'Producto', 'Cantidad', 'Unidad', 'Precio unitario', 'Costo unitario', 'Subtotal', 'Ganancia', 'Forma de pago']];
   r.vs.slice().sort((a, b) => a.ts - b.ts).forEach(v => v.lineas.forEach(l => rows.push([v.dia, fmtTime(v.ts), v.n, l.nombre, l.cantidad, l.unidad, Math.round(l.precio), Math.round(l.costo), Math.round(l.cantidad * l.precio), Math.round(l.cantidad * (l.precio - l.costo)), v.pago])));
-  rows.push([], ['Servicios'], ['Fecha', 'Técnico', 'Servicio', 'Costo insumos', 'Cobrado', 'Forma de pago']);
-  r.ss.forEach(s => rows.push([s.dia, s.tecnico, s.descripcion, s.costo, s.cobro, s.pago || '']));
   rows.push([], ['Caja menor'], ['Fecha', 'Categoría', 'Motivo', 'Entregado a', 'Valor']);
   r.cs.forEach(c => rows.push([c.dia, c.categoria, c.motivo, c.entregadoA, c.valor]));
   download(`reporte-${per.desde}_a_${per.hasta}.csv`, csv(rows), 'text/csv;charset=utf-8');
@@ -1567,7 +1514,7 @@ function backupSheet() {
     <div class="sheet-b">
       <div class="section">
         <h3>Copia de seguridad</h3>
-        <p>Tus datos se guardan sólo en este navegador de este PC. Si borras los datos de navegación o el PC falla, se pierden. Haz una copia al menos una vez por semana y guárdala en una USB o en tu correo.</p>
+        <p>Tus datos se guardan en la nube y los ves desde cualquier computador o celular donde inicies sesión. Igual conviene descargar una copia cada mes y guardarla en tu correo o en una USB.</p>
         <p><b>Última copia:</b> ${last ? `${cap(agoTxt(last))} (${new Date(last).toLocaleString('es-CO', {dateStyle: 'medium', timeStyle: 'short'})})` : 'nunca'}</p>
         <div class="inline" style="flex-wrap:wrap"><button class="btn primary" data-action="export-backup">${icon('download')}Descargar copia</button>
           <label class="btn" style="cursor:pointer">${icon('upload')}Restaurar desde copia<input type="file" accept=".json,application/json" id="imp-file" hidden></label></div>
@@ -1578,12 +1525,18 @@ function backupSheet() {
         <div class="units">${S.cfg.unidades.map(u => `<span class="tag">${esc(u)} <span class="muted" style="text-transform:none">(${esc(abbr(u))})</span>${used.has(u) ? '' : `<button data-action="rm-unit" data-u="${esc(u)}" aria-label="Quitar ${esc(u)}" title="Quitar">${icon('x')}</button>`}</span>`).join('')}</div>
         <form class="inline" id="unit-form"><input class="in" name="u" placeholder="Ej.: Kilos, Litros, Galones" style="max-width:260px" aria-label="Nueva unidad"><button class="btn">${icon('plus')}Agregar</button></form>
       </div>
+      <div class="section">
+        <h3>Cuenta</h3>
+        <p>Sesión iniciada como <b id="acct-email"></b>.</p>
+        <div><button class="btn" data-action="logout">Cerrar sesión</button></div>
+      </div>
       ${ej.length ? `<div class="section">
         <h3>Datos de ejemplo</h3>
         <p>Hay ${ej.length} productos de ejemplo marcados «Ejemplo» para que pruebes la app. Bórralos cuando empieces a cargar tu inventario real.</p>
         <div><button class="btn danger" data-action="del-samples">${icon('trash')}Borrar productos de ejemplo</button></div>
       </div>` : ''}
     </div>`);
+  sb.auth.getSession().then(({data}) => { const el = $('#acct-email'); if (el) el.textContent = data.session?.user?.email || ''; });
   $('#imp-file').addEventListener('change', e => importar(e.target.files[0]));
   $('#unit-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1609,7 +1562,7 @@ async function importar(file) {
   try { data = JSON.parse(await file.text()); } catch { toast('Ese archivo no es una copia válida de AppInventory.', 'err'); return; }
   if (!data || data.app !== 'AppInventory' || !data.datos || !data.datos.config) { toast('Ese archivo no es una copia de AppInventory.', 'err'); return; }
   const dd = data.datos;
-  if (!await confirmar({titulo: '¿Restaurar esta copia?', texto: `Copia del ${new Date(data.exportado).toLocaleString('es-CO', {dateStyle: 'long', timeStyle: 'short'})}: ${(dd.productos || []).length} productos y ${(dd.ventas || []).length} ventas. TODO lo que hay ahora en la app se reemplaza por la copia.`, ok: 'Reemplazar con la copia', peligro: true})) return;
+  if (!await confirmar({titulo: '¿Restaurar esta copia?', texto: `Copia del ${new Date(data.exportado).toLocaleString('es-CO', {dateStyle: 'long', timeStyle: 'short'})}: ${(dd.productos || []).length} productos y ${(dd.ventas || []).length} ventas. TODO lo que hay ahora en la nube se reemplaza por la copia.`, ok: 'Reemplazar con la copia', peligro: true})) return;
   try { await replaceAll(dd); } catch (e) { toast('No se pudo restaurar: ' + e.message, 'err'); return; }
   closeSheet(); toast('Copia restaurada.'); renderShell(); go(TAB, {focus: false});
 }
@@ -1618,7 +1571,7 @@ async function delSamples() {
   if (!await confirmar({titulo: '¿Borrar los productos de ejemplo?', texto: `Se eliminan ${ej.length} productos marcados «Ejemplo» y su kárdex. Tus productos reales no se tocan.`, ok: 'Borrar ejemplos', peligro: true})) return;
   const ids = new Set(ej.map(p => p.id));
   await commit([...ej.map(p => ({s: 'productos', del: p.id})), ...S.movimientos.filter(m => ids.has(m.pid)).map(m => ({s: 'movimientos', del: m.id}))]);
-  D.venta.lineas = D.venta.lineas.filter(l => !ids.has(l.pid)); D.serv.lineas = D.serv.lineas.filter(l => !ids.has(l.pid)); D.comp.lineas = D.comp.lineas.filter(l => !ids.has(l.pid));
+  D.venta.lineas = D.venta.lineas.filter(l => !ids.has(l.pid)); D.comp.lineas = D.comp.lineas.filter(l => !ids.has(l.pid));
   toast('Productos de ejemplo borrados.'); backupSheet(); VIEWS[TAB]();
 }
 
@@ -1626,14 +1579,13 @@ async function delSamples() {
    Acciones (delegación de eventos)
    ========================================================= */
 const A = {
+  logout: logout,
   'tab': el => { closeSheet(); go(el.dataset.tab); },
   'cobrar': cobrar,
   'clear-sale': async () => { if (!D.venta.lineas.length) return; if (D.venta.lineas.length > 1 && !await confirmar({titulo: '¿Vaciar la venta?', texto: 'Se quitan todos los productos de la venta en curso. No se registra nada.', ok: 'Vaciar'})) return; D.venta = newVenta(); viewVender(); focusPicker('venta'); },
   'rm-line': el => { const k = el.dataset.k; D[k].lineas.splice(+el.dataset.i, 1); renderLines(k); focusPicker(k); },
   'anular-venta': el => anularVenta(el.dataset.id),
-  'anular-serv': el => anularServ(el.dataset.id),
   'anular-comp': el => anularComp(el.dataset.id),
-  'save-serv': saveServ,
   'save-comp': saveComp,
   'new-product': () => productoForm(null),
   'edit-product': el => { const p = P(el.dataset.id); if (p) productoForm(p); },
@@ -1661,7 +1613,7 @@ document.addEventListener('click', e => {
   if (fn) { e.preventDefault(); fn(el, e); }
 });
 document.addEventListener('keydown', e => {
-  if (e.altKey && /^[1-7]$/.test(e.key)) { e.preventDefault(); closeSheet(); go(TABS[+e.key - 1][0]); return; }
+  if (e.altKey && /^[1-6]$/.test(e.key)) { e.preventDefault(); closeSheet(); go(TABS[+e.key - 1][0]); return; }
   if (e.key === 'F2' && TAB === 'vender' && !$('#cfm').open && !$('#sheet').open) { e.preventDefault(); cobrar(); return; }
   if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$('#sheet').open) {
     const pk = $('#view .picker input, #view #inv-q'); if (pk) { e.preventDefault(); pk.focus(); }
@@ -1670,22 +1622,54 @@ document.addEventListener('keydown', e => {
 $('#sheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeSheet(); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== TAB) go(h); });
 
-const VIEWS = {vender: viewVender, inventario: viewInventario, servicios: viewServicios, compras: viewCompras, caja: viewCaja, cruce: viewCruce, reportes: viewReportes};
+const VIEWS = {vender: viewVender, inventario: viewInventario, compras: viewCompras, caja: viewCaja, cruce: viewCruce, reportes: viewReportes};
 
 /* =========================================================
    Inicio
    ========================================================= */
-(async function init() {
-  try {
-    DB = await idbOpen();
-    for (const s of STORES) {
-      const all = await idbAll(s);
-      if (s === 'config') S.cfg = all.find(x => x.id === 'config') || null; else S[s] = all;
-    }
-  } catch (e) { DB = null; storageError = true; }
-  if (!S.cfg) { S.cfg = defaultCfg(); await commit([{s: 'config', put: S.cfg}]).catch(() => {}); if (!S.productos.length) await seed().catch(() => {}); }
+async function logout() {
+  if (!await confirmar({titulo: '¿Cerrar sesión?', texto: 'Para volver a entrar necesitas el correo y la contraseña.', ok: 'Cerrar sesión'})) return;
+  await sb.auth.signOut(); location.reload();
+}
+function showLogin(msg = '') {
+  document.body.classList.add('locked');
+  $('#login').hidden = false; $('#login-msg').textContent = msg;
+  const f = $('#login-form'); (f.email.value ? f.password : f.email).focus();
+}
+function showFatal(msg) {
+  document.body.classList.add('locked');
+  $('#login').hidden = false;
+  $('#login-form').innerHTML = `<div class="login-brand">AppInventory</div><p>${esc(msg)}</p><button class="btn primary" type="button" onclick="location.reload()">Volver a intentar</button>`;
+}
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = $('#login-btn');
+  btn.disabled = true; btn.textContent = 'Entrando…'; $('#login-msg').textContent = '';
+  const {error} = await sb.auth.signInWithPassword({email: f.email.value.trim(), password: f.password.value});
+  btn.disabled = false; btn.textContent = 'Entrar';
+  if (error) { $('#login-msg').textContent = /invalid/i.test(error.message) ? 'Correo o contraseña incorrectos.' : 'No se pudo entrar: ' + errTxt(error); f.password.select(); return; }
+  $('#login').hidden = true; f.password.value = '';
+  start();
+});
+async function firstRun() {
+  const loc = await localData();
+  const real = loc && loc.config && ((loc.ventas || []).length || (loc.compras || []).length || (loc.caja || []).length || (loc.productos || []).some(p => !p.ejemplo));
+  if (real && await confirmar({titulo: '¿Subir los datos de este navegador?', texto: `Este navegador tiene guardados ${(loc.productos || []).length} productos y ${(loc.ventas || []).length} ventas de antes. ¿Los subo a la nube para seguir trabajando con ellos?`, ok: 'Sí, subir mis datos'})) {
+    await replaceAll(loc); toast('Tus datos quedaron guardados en la nube.'); return;
+  }
+  S.cfg = defaultCfg(); await commit([{s: 'config', put: S.cfg}]);
+  if (!S.productos.length) await seed();
+}
+async function start() {
+  try { await loadAll(); }
+  catch (e) {
+    if (e.code === '42501' || /acceso/.test(e.message || '')) { await sb.auth.signOut(); return showLogin('Esta cuenta no tiene acceso a AppInventory.'); }
+    if (/JWT|session/i.test(e.message || '')) { await sb.auth.signOut(); return showLogin('Tu sesión venció. Vuelve a entrar.'); }
+    return showFatal(`No se pudieron cargar los datos: ${errTxt(e)}.`);
+  }
+  try { if (!S.cfg) await firstRun(); } catch (e) { return showFatal(`No se pudo preparar la base de datos: ${errTxt(e)}.`); }
   S.cfg.saldos = S.cfg.saldos || {}; S.cfg.seq = {venta: 0, servicio: 0, compra: 0, ...(S.cfg.seq || {})};
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  document.body.classList.remove('locked'); $('#login').hidden = true;
   const h = location.hash.slice(1);
   TAB = VIEWS[h] ? h : 'vender';
   renderShell();
@@ -1693,6 +1677,23 @@ const VIEWS = {vender: viewVender, inventario: viewInventario, servicios: viewSe
   // Si el día cambia con la app abierta (pasada la medianoche), refresca la fecha.
   let lastDay = today();
   setInterval(() => { if (today() !== lastDay) { lastDay = today(); renderShell(); if (!$('#sheet').open) VIEWS[TAB](); } }, 60000);
+  // Al volver a la pestaña, trae lo que se haya registrado desde otro equipo.
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState !== 'visible' || SAVING || Date.now() - lastLoad < 30000 || $('#sheet').open || $('#cfm').open) return;
+    const antes = JSON.stringify(S);
+    try { await loadAll(); } catch { return; }
+    if (JSON.stringify(S) !== antes) rerender();
+  });
+  window.addEventListener('online', () => { offline = false; renderNotice(); });
+  window.addEventListener('offline', () => { offline = true; renderNotice(); });
+}
+sb?.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !document.body.classList.contains('locked')) location.reload(); });
+
+(async function init() {
+  if (!sb) return showFatal('No se pudo conectar con la base de datos. Revisa el internet y vuelve a intentar.');
+  const {data} = await sb.auth.getSession();
+  if (!data.session) return showLogin();
+  start();
 })();
 </script>
 </body>

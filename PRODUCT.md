@@ -8,11 +8,11 @@ web
 
 ## Stack
 
-Static: a single `index.html` (HTML + CSS + vanilla JavaScript), no server, no build step, no install. Opened by double-click in the browser. Data persisted in the browser with IndexedDB. Confirmed by the owner in the original brief.
+Static: a single `index.html` (HTML + CSS + vanilla JavaScript), no build step, no install, published on GitHub Pages. Data persisted in Supabase (Postgres) behind an email/password login for the owner's single account (sign-ups disabled, RLS). Schema in `supabase/schema.sql`.
 
 ## Users
 
-The owner of a small hardware store (ferretería) in Colombia, working alone at the counter PC. They register sales between customers, record what the store's technician takes out for service jobs, note petty-cash withdrawals, enter supplier purchases, and close the cash drawer at the end of the day. Not a technical user; the business is small.
+The owner of a small hardware store (ferretería) in Colombia, working alone at the counter PC. They register sales between customers, note petty-cash withdrawals, enter supplier purchases, and close the cash drawer at the end of the day. Not a technical user; the business is small.
 
 ## Product Purpose
 
@@ -20,7 +20,7 @@ AppInventory replaces paper and memory with one place that knows how much of eac
 
 ## Positioning
 
-Built for one specific counter: hardware-store units (unidades, metros, centímetros, and others with decimals), a technician who consumes stock for services that are not sales, and a daily cash count split between efectivo and transferencia/bancos. No accounts, no subscription, no cloud.
+Built for one specific counter: hardware-store units (unidades, metros, centímetros, and others with decimals), a daily cash count split between efectivo and transferencia/bancos. One owner account, no subscription.
 
 ## Operating Context
 
@@ -32,15 +32,14 @@ Built for one specific counter: hardware-store units (unidades, metros, centíme
 
 ## Capabilities and Constraints
 
-- Inventory: name, unit of measure (Unidades, Metros, Centímetros, plus user-added units), stock, cost, sale price, low-stock minimum. Stock only changes through sales, services, purchases, or a reasoned adjustment.
-- Search by product name (lupa), case- and accent-insensitive, reused in Ventas, Servicios, Compras.
+- Inventory: name, unit of measure (Unidades, Metros, Centímetros, plus user-added units), stock, cost, sale price, low-stock minimum. Stock only changes through sales, purchases, or a reasoned adjustment.
+- Search by product name (lupa), case- and accent-insensitive, reused in Ventas and Compras.
 - Ventas: multi-line sales, editable unit price, payment method, cost snapshot per line, void with stock return.
-- Servicios: technician consumption that subtracts stock but is not a sale; optional charged value and payment method.
 - Compras: supplier purchases add stock and update weighted-average cost; payment efectivo / banco / crédito.
 - Caja menor: categorized cash withdrawals.
 - Cruce de caja: daily expected cash, counted cash, difference, bank movement; immutable close that seeds next day's opening balance.
 - Reportes: today / week / month / range; gross and net profit; cash vs transfer; bar chart; top products; CSV export.
-- Backup: JSON export/import; reminder after 7 days without a backup. Data lives only in this browser on this PC; there is no multi-device sync.
+- Data in Supabase, visible from any device where the owner signs in; needs internet to save. Backup: JSON export/import; reminder after 30 days without a backup. First sign-in offers to upload data left in the browser by the earlier IndexedDB version.
 - Spanish only.
 
 ## Brand Commitments
