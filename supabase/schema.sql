@@ -179,3 +179,10 @@ grant execute on function public.app_load() to authenticated;
 grant execute on function public.app_commit(jsonb) to authenticated;
 grant execute on function public.app_replace(jsonb) to authenticated;
 grant execute on function public.es_dueno() to authenticated;
+
+-- Consulta mínima para mantener el proyecto activo (la usa .github/workflows/mantener-supabase-activo.yml).
+-- No lee ningún dato: sólo devuelve la hora del servidor.
+create or replace function public.ping() returns timestamptz
+language sql stable as $$ select now(); $$;
+revoke all on function public.ping() from public;
+grant execute on function public.ping() to anon, authenticated;

@@ -31,6 +31,8 @@ La primera vez que se inicia sesión en un navegador que tenía datos de la vers
 - La llave que va dentro de `index.html` es la pública (`anon`); sin sesión no da acceso a ningún dato.
 - Cada tabla guarda el registro completo en `data` (jsonb); columnas como `nombre`, `existencia`, `total` o `dia` se calculan solas para poder consultar desde el panel.
 
+- **Pausa por inactividad:** Supabase gratis pausa el proyecto tras 7 días sin uso y la app deja de iniciar sesión. Para evitarlo, `.github/workflows/mantener-supabase-activo.yml` llama a la función `ping()` cada 3 días. Si aun así se pausa, la dueña entra a supabase.com/dashboard, abre el proyecto y presiona **Restore project** (los datos no se pierden).
+
 ## Datos de ejemplo
 
 La app trae 5 productos marcados «Ejemplo» para practicar. Bórralos en **Copia → Borrar productos de ejemplo** antes de cargar tu inventario real.
